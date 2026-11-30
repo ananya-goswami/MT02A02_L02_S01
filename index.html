@@ -7990,7 +7990,7 @@ g.restore();
 let mapA=0;
 let alive=true,progress=0,last=now(),lastPx=0,lead=0;
 function frame(){
-if(!root.isConnected){alive=false;brook(false);cv.remove();document.body.classList.remove("hill-on");window.removeEventListener("resize",fit);window.removeEventListener("keydown",onKey);return;}
+if(!root.isConnected){alive=false;brook(false);cv.remove();document.body.classList.remove("hill-on");window.removeEventListener("resize",fit);return;}
 const t=now(),dt=Math.min(.05,(t-last)/1000);last=t;tNow=t;
 fit();
 if(runHook)runHook(dt);
@@ -8073,7 +8073,6 @@ gg.gain.setValueAtTime(.0001,t0+d);gg.gain.exponentialRampToValueAtTime(.028,t0+
 o.connect(gg);gg.connect(c.destination);o.start(t0+d);o.stop(t0+d+.1);}}catch(e){}}
 let mode="busy",onBag=null,cutDone=null,drag=null,wa=0;
 root.addEventListener("pointerdown",e=>{
-if(mode==="run"){e.preventDefault();tapAt=now();stopNudge();return;}
 const p=toStage(e);
 if(mode==="bag"){const[bx,by]=bagStage();if(Math.hypot(p[0]-bx,p[1]-by)<105*cam.z){e.preventDefault();stopNudge();mode="busy";if(onBag)onBag();}return;}
 if(mode!=="cut")return;
@@ -8089,8 +8088,6 @@ const up=e=>{if(!drag||e.pointerId!==drag.id)return;const a=drag.a,b=drag.b;drag
 const ch=Math.hypot(b[0]-a[0],b[1]-a[1])>50&&EQ.chord({pts:F.pts},a,b);
 if(ch&&cover(a,b,ch)>=.55)release(a,b);else{fadeInk();armIdle();}};
 root.addEventListener("pointerup",up);root.addEventListener("pointercancel",up);
-const onKey=e=>{if(mode==="run"&&!e.repeat&&(e.code==="Space"||e.code==="ArrowUp")&&!document.body.classList.contains("vo-lock")){e.preventDefault();tapAt=now();stopNudge();}};
-window.addEventListener("keydown",onKey);
 function cover(a,b,ch){const d=[b[0]-a[0],b[1]-a[1]],L2=d[0]*d[0]+d[1]*d[1]||1;
 const tt=p=>((p[0]-a[0])*d[0]+(p[1]-a[1])*d[1])/L2,t0=Math.min(tt(ch[0]),tt(ch[1])),t1=Math.max(tt(ch[0]),tt(ch[1]));
 return clamp((Math.min(1,t1)-Math.max(0,t0))/(t1-t0||1),0,1);}
@@ -8170,10 +8167,10 @@ const k=t-b.kick,stiff=RIGID(b.kind)?0:1;
 const shiv=k<1200?stiff*.13*Math.exp(-k/300)*Math.sin(k/55):0,sq=k<1200?stiff*.06*Math.exp(-k/220):0;
 g.save();g.translate(b.x,y);g.transform(1,0,sway(b.x,t,.1)*stiff+shiv,1,0,0);g.scale(s*(1+sq*.5),s*(1-sq));g.drawImage(art,-b0[2]/2,-b0[3]+4);g.restore();});
 }
-const RUN={V:260,ACC:.4,BRAKE:420,G:2150,H:96,HMAX:140,VXMAX:380,BUF:.16,FRONT:16,BACK:40,TEACH:55};
+const RUN={V:260,ACC:.4,BRAKE:420,G:2150,H:96,HMAX:140,VXMAX:380,BACK:40};
 const halfW=b=>{const b0=PROP[b.kind];return b0[2]*b.h/b0[3]*.8/2;};
 const arcT=h=>Math.sqrt(8*h/RUN.G);
-let runHook=null,tapAt=-1e9,taught=false;
+let runHook=null;
 function aim(x,v,xp){
 const b=BUSHES.find(q=>!q.pc&&q.x+halfW(q)>x),f=u=>{u=clamp(u,.08,.92);return 4*u*(1-u);};
 if(b){const w=halfW(b),need=b.x+w+RUN.BACK+6-x;
@@ -8202,47 +8199,31 @@ function squash(k){if(k.land>=.3)return false;const c=k.land/.3;
 k.sy=c<.3?lerp(.97,.93,eo(c/.3)):lerp(.93,1,soft((c-.3)/.7));k.sx=1+(1-k.sy)*.6;return true;}
 function runSeg(xp,e0,e1){
 const P=K.p,A=K.a,X0=P.x,J=[];
-let v=0,off=A.x-(P.x-GAP),wait=null,bonk=null,used=tapAt;
+let v=0,off=A.x-(P.x-GAP);
 KIDS.forEach(k=>{k.pose="walk";k.flip=false;k.fh=null;k.air=null;k.land=9;k.sy=k.sx=1;k.jy=0;k.tuck=1;k.rot=0;});
 mode="run";root.dataset.run="1";
 return S.anim(new Promise(res=>{runHook=dt=>{
 if(!alive){runHook=null;return;}
-const t=now();
 if(P.air){const j=P.air;P.tA+=dt;const u=Math.min(1,P.tA/j.T);P.x=j.x0+j.D*u;arcPose(P,j,u);passBush(P,j);
 if(u>=1){landKid(P);v=Math.min(j.vx,RUN.V*1.15);}}
-else if(bonk){bonk.t+=dt;const u=Math.min(1,bonk.t/.34),s=Math.sin(Math.PI*u);
-P.x=bonk.x-22*eo(u);P.jy=12*s;P.rot=-.08*s;P.sy=1-.05*s;P.sx=1+.03*s;
-if(u>=1){P.jy=0;P.rot=0;P.sy=P.sx=1;bonk=null;}}
 else{
-const tap=tapAt>used&&(wait||t-tapAt<RUN.BUF*1000+40);
-if(tapAt>used&&!tap)used=tapAt;
-if(tap&&(wait||xp-P.x>60)){used=tapAt;
-const j=aim(P.x,v,xp);if(j.b)j.b.pc=1;
-if(wait){wait=null;stopNudge();taught=true;}
-takeOff(P,j);if(j.D>=30)J.push(j);}
-else if(!wait){
-const b=BUSHES.find(q=>!q.pc&&q.x+halfW(q)>P.x),c=b?b.x-halfW(b)-RUN.FRONT:1e9;
-const stopX=!taught&&b?Math.min(xp,c-RUN.TEACH):xp,rem=stopX-P.x;
-const vt=RUN.V*(.86+.14*clamp(P.e,0,1));
+const vt=RUN.V*(.86+.14*clamp(P.e,0,1)),rem=xp-P.x;
 v=Math.min(v+(vt-v)*(1-Math.exp(-dt/RUN.ACC)),rem<=.5?0:Math.sqrt(2*RUN.BRAKE*rem));
-let nx=Math.min(stopX,P.x+v*dt);
-if(nx>=c){nx=c;v=0;bonk={x:c,t:0};wait={b,t0:t};
-b.kick=t;sfxFile("hill_thud",.16,1.5);if(!RIGID(b.kind))sfxFile("hill_rustle",.22,1.1);}
-else if(stopX<xp&&nx>=stopX-.5){nx=stopX;v=0;wait={b,t0:t,teach:true};}
-P.x=nx;}
-if(!P.air)P.pose=wait||v<6?"stand":"walk";}
-if(wait&&!wait.hint&&!bonk&&(wait.teach||t-wait.t0>1500)){const w0=wait;w0 .hint=1;
-const[sx,sy]=ws(P.x,gy(P.x)-120);placeTgt(sx,sy,130*cam.z,230*cam.z);
-if(w0 .teach)S.say("vo_h_tap").then(()=>{if(wait===w0&&alive)placeNudge(tgt);}).catch(()=>{});else placeNudge(tgt);}
+const b=BUSHES.find(q=>!q.pc&&q.x+halfW(q)>P.x);
+if(b&&P.x>=b.x+halfW(b)+RUN.BACK+6-Math.max(v,150)*arcT(RUN.H)){
+const j=aim(P.x,v,xp);b.pc=1;if(j.b){takeOff(P,j);J.push(j);}}
+else P.x=Math.min(xp,P.x+v*dt);
+if(!P.air)P.pose=v<6?"stand":"walk";}
 const ax=A.x;
-if(A.air){const j=A.air;A.x=Math.min(j.x0+j.D,A.x+j.vx*dt);const u=(A.x-j.x0)/j.D;arcPose(A,j,u);passBush(A,j);
-if(u>=1){landKid(A);off=A.x-(P.x-GAP);}}
+if(A.air){const j=A.air,end=j.x0+j.D;A.x=Math.min(end,A.x+Math.max(j.vx,60)*dt);const done=A.x>=end-.01,u=done?1:clamp((A.x-j.x0)/j.D,0,1);
+arcPose(A,j,u);passBush(A,j);
+if(done){A.x=end;landKid(A);off=A.x-(P.x-GAP);}}
 else{off*=Math.exp(-dt/.35);if(Math.abs(off)<1.5)off=0;const nx=Math.max(A.x,P.x-GAP+off),j=J.find(q=>!q.A&&q.x0>=A.x-.01&&q.x0<=nx);
 if(j){j.A=1;A.x=j.x0;takeOff(A,j);}else A.x=nx;
 off=A.x-(P.x-GAP);A.pose=A.air||(A.x-ax)/Math.max(dt,1e-3)>6?"walk":"stand";}
-KIDS.forEach(k=>{k.land+=dt;if(!k.air&&!(k===P&&bonk)&&!squash(k))k.sy=k.sx=1;
+KIDS.forEach(k=>{k.land+=dt;if(!k.air&&!squash(k))k.sy=k.sx=1;
 k.e=lerp(e0,e1,clamp((P.x-X0)/Math.max(1,xp-X0),0,1));});
-if(!P.air&&!bonk&&!wait&&P.x>=xp-.5&&!A.air&&Math.abs(A.x-(xp-GAP))<1.5){
+if(!P.air&&P.x>=xp-.5&&!A.air&&A.x>xp-GAP-1.5){
 runHook=null;mode="busy";delete root.dataset.run;stopNudge();
 placeKids(xp);KIDS.forEach(k=>{k.pose="stand";k.fh=null;k.jy=0;k.sy=k.sx=1;k.land=9;});res();}
 };}));
