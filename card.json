@@ -1,9 +1,9 @@
 {
   "version": "0.2",
-  "skill_code": "MTG2A03_L01_S03",
-  "lo_code": "MTG2A03_L01",
+  "skill_code": "MT02A02_L02_S01",
+  "lo_code": "MT02A02_L02",
   "grade": "G2",
-  "attribute": "A03",
+  "attribute": "A02",
   "skill_type": "CORE",
   "part_label": "",
   "theme": "toybox",
