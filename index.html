@@ -7180,7 +7180,7 @@ g.globalAlpha=1;
 function kidFrame(k){
 if(k.pose==="walk"&&k.fh!=null)return{img:IM[k.who==="aaru"?"aw":"pw"],m:SHEET[k.walk],f:k.fh};
 if(k.pose==="walk")return{img:IM[k.who==="aaru"?"aw":"pw"],m:SHEET[k.walk],f:Math.floor(((((k.flip?-k.x:k.x)/CYCLE+k.ph)%1)+1)%1*8)%8};
-if(k.pose==="stand")return{img:IM[k.who==="aaru"?"aw":"pw"],m:SHEET[k.walk],f:2};
+if(k.pose==="stand")return{img:IM[k.who==="aaru"?"aw":"pw"],m:SHEET[k.walk],f:4};
 return{img:IM[k.who==="aaru"?"ap":"pp"],m:SHEET[k.poses],f:POSE[k.pose]||0};
 }
 function handPosOf(k,key){const h=HANDS[k.who][key];return[k.x+(k.flip?-1:1)*h[0]*KS,gy(k.x)+6-k.jy+h[1]*KS*k.sy];}
