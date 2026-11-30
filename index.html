@@ -7125,7 +7125,7 @@ if(Math.abs(rr.left-r.left)>.5||Math.abs(rr.top-r.top)>.5){
 root.style.left=((parseFloat(root.style.left)||0)+(r.left-rr.left)/k)+"px";root.style.top=((parseFloat(root.style.top)||0)+(r.top-rr.top)/k)+"px";}
 }
 const toStage=e=>[(e.clientX-V.l)/V.k,(e.clientY-V.t)/V.k];
-const STOPS=[1800,3600,5400,7200,9000],TOP=10800,FLAG_X=TOP+190,RISE=200;
+const SEG=2800,STOPS=[1,2,3,4,5].map(i=>i*SEG),TOP=SEG*6,FLAG_X=TOP+190,RISE=200;
 const HILL_H=RISE*6+40,HILL_K=940/HILL_H;
 const HTYPES=["log","monkey","chappal","boulder","stream","dog","puddle"];
 const segOf=w=>[w===1?0:STOPS[w-2],w===6?TOP-40:STOPS[w-1]];
@@ -7990,11 +7990,12 @@ g.restore();
 let mapA=0;
 let alive=true,progress=0,last=now(),lastPx=0,lead=0;
 function frame(){
-if(!root.isConnected){alive=false;brook(false);cv.remove();document.body.classList.remove("hill-on");window.removeEventListener("resize",fit);return;}
+if(!root.isConnected){alive=false;brook(false);cv.remove();document.body.classList.remove("hill-on");window.removeEventListener("resize",fit);window.removeEventListener("keydown",onKey);return;}
 const t=now(),dt=Math.min(.05,(t-last)/1000);last=t;tNow=t;
 fit();
+if(runHook)runHook(dt);
 const fx=Math.min(K.p.x,K.a.x+GAP);
-const vx=dt>0?(fx-lastPx)/dt:0;lastPx=fx;lead+=(clamp(vx/150,0,1)*40-lead)*(1-Math.exp(-dt/.45));
+const vx=dt>0?(fx-lastPx)/dt:0;lastPx=fx;lead+=(clamp(vx/RUN.V,0,1)*110-lead)*(1-Math.exp(-dt/.6));
 if(cam.auto){const c=camAt(fx);cam.x+=(c.x+lead-cam.x)*(1-Math.exp(-dt/.18));cam.y+=(c.y-cam.y)*(1-Math.pow(.02,dt));}
 progress=clamp(K.p.x/TOP,0,1);
 stepParts(PW,dt);stepParts(PS,dt);
@@ -8072,6 +8073,7 @@ gg.gain.setValueAtTime(.0001,t0+d);gg.gain.exponentialRampToValueAtTime(.028,t0+
 o.connect(gg);gg.connect(c.destination);o.start(t0+d);o.stop(t0+d+.1);}}catch(e){}}
 let mode="busy",onBag=null,cutDone=null,drag=null,wa=0;
 root.addEventListener("pointerdown",e=>{
+if(mode==="run"){e.preventDefault();tapAt=now();stopNudge();return;}
 const p=toStage(e);
 if(mode==="bag"){const[bx,by]=bagStage();if(Math.hypot(p[0]-bx,p[1]-by)<105*cam.z){e.preventDefault();stopNudge();mode="busy";if(onBag)onBag();}return;}
 if(mode!=="cut")return;
@@ -8087,6 +8089,8 @@ const up=e=>{if(!drag||e.pointerId!==drag.id)return;const a=drag.a,b=drag.b;drag
 const ch=Math.hypot(b[0]-a[0],b[1]-a[1])>50&&EQ.chord({pts:F.pts},a,b);
 if(ch&&cover(a,b,ch)>=.55)release(a,b);else{fadeInk();armIdle();}};
 root.addEventListener("pointerup",up);root.addEventListener("pointercancel",up);
+const onKey=e=>{if(mode==="run"&&!e.repeat&&(e.code==="Space"||e.code==="ArrowUp")&&!document.body.classList.contains("vo-lock")){e.preventDefault();tapAt=now();stopNudge();}};
+window.addEventListener("keydown",onKey);
 function cover(a,b,ch){const d=[b[0]-a[0],b[1]-a[1]],L2=d[0]*d[0]+d[1]*d[1]||1;
 const tt=p=>((p[0]-a[0])*d[0]+(p[1]-a[1])*d[1])/L2,t0=Math.min(tt(ch[0]),tt(ch[1])),t1=Math.max(tt(ch[0]),tt(ch[1]));
 return clamp((Math.min(1,t1)-Math.max(0,t0))/(t1-t0||1),0,1);}
@@ -8136,20 +8140,19 @@ for(let i=PROPS.length-1;i>=0;i--){const q=PROPS[i];if(!q.front&&Math.abs(q.x-tx
 tree={x:tx,kind:"pine",h:510+Math.random()*30,front:false,flip:false,dy:-11};
 PROPS.push(tree);PROPS.sort((p,q)=>p.x-q.x);}
 HURDLE_AT[w].tree=tree;});
-const BJ={crouch:24,half:58,land:42,h:14};
 const JUMPK={shrub:[48,56],wrose:[46,54],rock:[36,42],kashmal:[44,52],stones:[38,44],branch:[36,42]};
 const STOP_OFF={chappal:130,log:-115,puddle:-135,boulder:-165,stream:-195,monkey:-180,dog:-230};
 const END_OFF={chappal:240,log:290,puddle:255,boulder:305,stream:360,monkey:0,dog:370};
 const BUSHES=[];
 {let lastK=null;
 for(let w=1;w<=6;w++){
-const[x0]=segOf(w),lo=x0+470,hi=w===6?TOP-500:STOPS[w-1]-440;
-const H=HURDLE_AT[w],type=HURDLE_PLAN[w],z0=H.x+STOP_OFF[type]-GAP-300,z1=H.x+END_OFF[type]+270;
-const want=1+Math.floor(Math.random()*3),got=[];
-for(let i=0;i<120&&got.length<want;i++){
+const[x0]=segOf(w),lo=x0+(w===1?760:470),hi=w===6?TOP-500:STOPS[w-1]-440;
+const H=HURDLE_AT[w],type=HURDLE_PLAN[w],z0=H.x+STOP_OFF[type]-GAP-160,z1=H.x+END_OFF[type]+330;
+const want=2+Math.floor(Math.random()*3),got=[];
+for(let i=0;i<300&&got.length<want;i++){
 const x=lo+Math.random()*Math.max(0,hi-lo);
 if(x>z0&&x<z1)continue;
-if(got.some(q=>Math.abs(q-x)<380))continue;
+if(got.some(q=>Math.abs(q-x)<360))continue;
 got.push(x);}
 got.sort((a,b)=>a-b).forEach(x=>{const ks=Object.keys(JUMPK).filter(k=>k!==lastK),kind=ks[Math.floor(Math.random()*ks.length)];lastK=kind;
 const[h0,h1]=JUMPK[kind];BUSHES.push({x,kind,h:h0+Math.random()*(h1-h0),flip:Math.random()<.5,kick:-1e9});});
@@ -8167,39 +8170,82 @@ const k=t-b.kick,stiff=RIGID(b.kind)?0:1;
 const shiv=k<1200?stiff*.13*Math.exp(-k/300)*Math.sin(k/55):0,sq=k<1200?stiff*.06*Math.exp(-k/220):0;
 g.save();g.translate(b.x,y);g.transform(1,0,sway(b.x,t,.1)*stiff+shiv,1,0,0);g.scale(s*(1+sq*.5),s*(1-sq));g.drawImage(art,-b0[2]/2,-b0[3]+4);g.restore();});
 }
-const LEAP={R:200,front:16,back:40,gap:6,q:.6,rec:170};
-function leapOf(b){if(b.L)return b.L;const b0=PROP[b.kind],w=b0[2]*b.h/b0[3]*.8;
-const xs=b.x-w/2-LEAP.front-LEAP.gap,xe=b.x+w/2+LEAP.back+LEAP.gap,span=xe-xs;
-return(b.L={xs,xe,span,fe:xs+span*LEAP.q,J:b.h+8});}
-const cyc=(k,x)=>((((x/CYCLE+k.ph)%1)+1)%1);
-function leapDone(k){k.hb=k.hbS=null;k.ox=0;k.fh=null;k.jy=0;k.sy=k.sx=1;}
-function bushHop(k){
-const xb=k.x;
-if(k.hb&&xb>leapOf(k.hb).fe+LEAP.rec){k.hb=null;k.ox=0;k.sy=k.sx=1;}
-if(!k.hb)k.hb=BUSHES.find(q=>{const L=leapOf(q);return xb>=L.xs-LEAP.R&&xb<=L.fe+LEAP.rec;})||null;
-const b=k.hb;if(!b)return;
-const L=leapOf(b);
-if(k.hbS!==b){k.hbS=b;k.hs=0;k.ph0=k.ph;k.ox=0;
-const c=cyc(k,L.xs),d=[3.15/8,7.15/8].map(tg=>{let v=tg-c;v-=Math.round(v);return v;}).sort((p,q)=>Math.abs(p)-Math.abs(q))[0];
-k.dph=d;k.v0=sm(clamp((xb-(L.xs-LEAP.R))/LEAP.R,0,1));}
-if(xb<L.xs){
-const v=sm(clamp((xb-(L.xs-LEAP.R))/LEAP.R,0,1));
-k.ph=k.ph0+k.dph*(k.v0>=.999?1:clamp((v-k.v0)/(1-k.v0),0,1));
-const c=sm(clamp((xb-(L.xs-24))/24,0,1));
-k.fh=null;k.jy=0;k.sy=1-.05*c;k.sx=1+.03*c;return;}
-if(xb<L.fe){
-const u=(xb-L.xs)/(L.fe-L.xs);
-if(k.hs<1){k.hs=1;k.ph=k.ph0+k.dph;k.fh=Math.floor(cyc(k,L.xs)*8)%8;try{playSfxFile("sfx_whoosh",.1);}catch(e){}}
-if(k.hs<2&&u>.45){k.hs=2;b.kick=now();if(!RIGID(b.kind))sfxFile("hill_rustle",.2,.9+Math.random()*.2);}
-k.ox=(L.span-(L.fe-L.xs))*u;k.x=xb+k.ox;
-k.jy=L.J*Math.sin(Math.PI*u);
-k.sy=u<.25?lerp(.95,1.04,sm(u/.25)):u<.6?lerp(1.04,1,sm((u-.25)/.35)):1;k.sx=1+(1-k.sy)*.6;return;}
-const v=clamp((xb-L.fe)/LEAP.rec,0,1);
-k.ox=(L.span-(L.fe-L.xs))*(1-v)*(1-v);k.x=xb+k.ox;k.jy=0;
-if(k.hs<3){k.hs=3;const fl=((k.fh==null?3:k.fh)+1)%8;k.ph=(((fl+.1)/8-k.x/CYCLE)%1+1)%1;k.fh=null;
-dust(k.x,gy(k.x)+4,4);}
-const c=clamp((k.x-L.xe)/32,0,1);
-k.sy=c<.3?lerp(.97,.93,eo(c/.3)):lerp(.93,1,soft((c-.3)/.7));k.sx=1+(1-k.sy)*.6;
+const RUN={V:260,ACC:.4,BRAKE:420,G:2150,H:96,HMAX:140,VXMAX:380,BUF:.16,FRONT:16,BACK:40,TEACH:55};
+const halfW=b=>{const b0=PROP[b.kind];return b0[2]*b.h/b0[3]*.8/2;};
+const arcT=h=>Math.sqrt(8*h/RUN.G);
+let runHook=null,tapAt=-1e9,taught=false;
+function aim(x,v,xp){
+const b=BUSHES.find(q=>!q.pc&&q.x+halfW(q)>x),f=u=>{u=clamp(u,.08,.92);return 4*u*(1-u);};
+if(b){const w=halfW(b),need=b.x+w+RUN.BACK+6-x;
+if(x<b.x&&need<=RUN.VXMAX*arcT(RUN.HMAX)){
+let T=clamp(need/Math.max(v,RUN.V*.9),arcT(RUN.H),arcT(RUN.HMAX)),H=RUN.G*T*T/8,D=Math.max(v*T,need);
+const lo=.7*b.h+6,hn=Math.max(lo/f((b.x-w-14-x)/D),lo/f((b.x+w+14-x)/D),(b.h+6)/f((b.x-x)/D));
+if(hn>H){H=Math.min(RUN.HMAX,hn);T=arcT(H);D=Math.max(v*T,need);}
+return{x0:x,D,H,T,vx:D/T,b};}}
+const H=RUN.H*.85,T=arcT(H),D=clamp(v*T,0,Math.max(0,xp-x-10));
+return{x0:x,D,H,T,vx:D/T,b:null};
+}
+function arcPose(k,j,u){k.jy=j.H*4*u*(1-u);
+k.sy=u<.3?lerp(1.06,1.02,u/.3):lerp(1.02,1,clamp((u-.3)/.3,0,1));k.sx=1+(1-k.sy)*.6;}
+function passBush(k,j){
+if(!j.b||j[k.who]||k.x<j.b.x)return;j[k.who]=1;j.b.kick=now();
+if(!RIGID(j.b.kind))sfxFile("hill_rustle",.2,.9+Math.random()*.2);
+if(k===K.p){const[qx,qy]=ws(j.b.x,gy(j.b.x)-j.b.h-40);sparkle(PS,qx,qy,7,70,["#FFE27A","#FFFFFF","#FFD23C"]);sfxFile("hill_pop",.14,1.7);}
+}
+function takeOff(k,j){k.air=j;k.tA=0;k.pose="walk";
+const f=Math.floor((((k.x/CYCLE+k.ph)%1)+1)%1*8)%8;k.fh=f<4?3:7;
+try{playSfxFile("sfx_whoosh",k===K.p?.1:.07);}catch(e){}}
+function landKid(k){const fl=(k.fh+1)%8;k.air=null;k.jy=0;k.fh=null;k.land=0;
+k.ph=(((fl+.1)/8-k.x/CYCLE)%1+1)%1;
+dust(k.x,gy(k.x)+4,4);sfxStep(k===K.p?1.05:.95);}
+function squash(k){if(k.land>=.3)return false;const c=k.land/.3;
+k.sy=c<.3?lerp(.97,.93,eo(c/.3)):lerp(.93,1,soft((c-.3)/.7));k.sx=1+(1-k.sy)*.6;return true;}
+function runSeg(xp,e0,e1){
+const P=K.p,A=K.a,X0=P.x,J=[];
+let v=0,off=A.x-(P.x-GAP),wait=null,bonk=null,used=tapAt;
+KIDS.forEach(k=>{k.pose="walk";k.flip=false;k.fh=null;k.air=null;k.land=9;k.sy=k.sx=1;k.jy=0;k.tuck=1;k.rot=0;});
+mode="run";root.dataset.run="1";
+return S.anim(new Promise(res=>{runHook=dt=>{
+if(!alive){runHook=null;return;}
+const t=now();
+if(P.air){const j=P.air;P.tA+=dt;const u=Math.min(1,P.tA/j.T);P.x=j.x0+j.D*u;arcPose(P,j,u);passBush(P,j);
+if(u>=1){landKid(P);v=Math.min(j.vx,RUN.V*1.15);}}
+else if(bonk){bonk.t+=dt;const u=Math.min(1,bonk.t/.34),s=Math.sin(Math.PI*u);
+P.x=bonk.x-22*eo(u);P.jy=12*s;P.rot=-.08*s;P.sy=1-.05*s;P.sx=1+.03*s;
+if(u>=1){P.jy=0;P.rot=0;P.sy=P.sx=1;bonk=null;}}
+else{
+const tap=tapAt>used&&(wait||t-tapAt<RUN.BUF*1000+40);
+if(tapAt>used&&!tap)used=tapAt;
+if(tap&&(wait||xp-P.x>60)){used=tapAt;
+const j=aim(P.x,v,xp);if(j.b)j.b.pc=1;
+if(wait){wait=null;stopNudge();taught=true;}
+takeOff(P,j);if(j.D>=30)J.push(j);}
+else if(!wait){
+const b=BUSHES.find(q=>!q.pc&&q.x+halfW(q)>P.x),c=b?b.x-halfW(b)-RUN.FRONT:1e9;
+const stopX=!taught&&b?Math.min(xp,c-RUN.TEACH):xp,rem=stopX-P.x;
+const vt=RUN.V*(.86+.14*clamp(P.e,0,1));
+v=Math.min(v+(vt-v)*(1-Math.exp(-dt/RUN.ACC)),rem<=.5?0:Math.sqrt(2*RUN.BRAKE*rem));
+let nx=Math.min(stopX,P.x+v*dt);
+if(nx>=c){nx=c;v=0;bonk={x:c,t:0};wait={b,t0:t};
+b.kick=t;sfxFile("hill_thud",.16,1.5);if(!RIGID(b.kind))sfxFile("hill_rustle",.22,1.1);}
+else if(stopX<xp&&nx>=stopX-.5){nx=stopX;v=0;wait={b,t0:t,teach:true};}
+P.x=nx;}
+if(!P.air)P.pose=wait||v<6?"stand":"walk";}
+if(wait&&!wait.hint&&!bonk&&(wait.teach||t-wait.t0>1500)){const w0=wait;w0 .hint=1;
+const[sx,sy]=ws(P.x,gy(P.x)-120);placeTgt(sx,sy,130*cam.z,230*cam.z);
+if(w0 .teach)S.say("vo_h_tap").then(()=>{if(wait===w0&&alive)placeNudge(tgt);}).catch(()=>{});else placeNudge(tgt);}
+const ax=A.x;
+if(A.air){const j=A.air;A.x=Math.min(j.x0+j.D,A.x+j.vx*dt);const u=(A.x-j.x0)/j.D;arcPose(A,j,u);passBush(A,j);
+if(u>=1){landKid(A);off=A.x-(P.x-GAP);}}
+else{off*=Math.exp(-dt/.35);if(Math.abs(off)<1.5)off=0;const nx=Math.max(A.x,P.x-GAP+off),j=J.find(q=>!q.A&&q.x0>=A.x-.01&&q.x0<=nx);
+if(j){j.A=1;A.x=j.x0;takeOff(A,j);}else A.x=nx;
+off=A.x-(P.x-GAP);A.pose=A.air||(A.x-ax)/Math.max(dt,1e-3)>6?"walk":"stand";}
+KIDS.forEach(k=>{k.land+=dt;if(!k.air&&!(k===P&&bonk)&&!squash(k))k.sy=k.sx=1;
+k.e=lerp(e0,e1,clamp((P.x-X0)/Math.max(1,xp-X0),0,1));});
+if(!P.air&&!bonk&&!wait&&P.x>=xp-.5&&!A.air&&Math.abs(A.x-(xp-GAP))<1.5){
+runHook=null;mode="busy";delete root.dataset.run;stopNudge();
+placeKids(xp);KIDS.forEach(k=>{k.pose="stand";k.fh=null;k.jy=0;k.sy=k.sx=1;k.land=9;});res();}
+};}));
 }
 function monkeyTree(tree){const ts=tree.h/PROP.pine[3],sg=tree.flip?-1:1,foot=propFoot(tree)+4*ts,tx=tree.x;
 return{sg,foot,cx:tx-sg*30,rise:210*ts-18,px:tx+sg*40*ts,py:foot-210*ts+4,tx};}
@@ -8338,7 +8384,7 @@ if(f.mid){const r=HUR_R[f.key],w=r[2]/HUR_PX*(f.s||1),h=r[3]/HUR_PX*(f.s||1);
 g.save();g.globalAlpha=f.a==null?1:f.a;g.translate(f.x,f.y);g.rotate(f.r||0);g.drawImage(IM.hur,r[0],r[1],r[2],r[3],-w*f.mid[0],-h*f.mid[1],w,h);g.restore();return;}
 hurSprite(f.key,f.x,f.y,f.r||0,1,f.s||1,f.s||1);});}
 async function walkKid(k,x1,v){const x0=k.x,D=Math.abs(x1-x0);if(D<2)return;k.pose="walk";
-await tw(Math.max(380,D/(v||150)*1000),t=>{k.x=lerp(x0,x1,t);},u=>u*u*(3-2*u));k.pose="stand";}
+await tw(Math.max(380,D/(v||200)*1000),t=>{k.x=lerp(x0,x1,t);},u=>u*u*(3-2*u));k.pose="stand";}
 async function hopTo(k,x1,h,ms,j0,j1,narrow){j0=j0||0;j1=j1||0;const x0=k.x,fA=k===K.p?7:3;
 k.pose="walk";k.fh=2;await tw(170,t=>{const c=sm(t);k.sy=1-.05*c;k.sx=1+.03*c;});
 k.fh=fA;try{playSfxFile("sfx_whoosh",.07);}catch(e){}
@@ -8503,14 +8549,7 @@ sfxFile("t3_giggle",.26);await hop(A,34,420,"jump");
 P.pose="stand";await S.wait(300);
 }
 };
-async function walkSeg(xp,e0,e1){
-const x0=K.p.x,D=xp-x0;if(D<4)return;
-const T=Math.max(1.2,D/150+.55),r=Math.min(.3,.62/T),vm=1/(1-r);
-const prof=u=>u<r?vm*u*u/(2*r):u<=1-r?vm*(u-r/2):1-vm*(1-u)*(1-u)/(2*r);
-KIDS.forEach(k=>{k.pose="walk";k.flip=false;});
-await tw(T*1000,u=>{placeKids(x0+D*prof(u));KIDS.forEach(k=>{k.e=lerp(e0,e1,u);bushHop(k);});},u=>u);
-KIDS.forEach(k=>{k.pose="stand";leapDone(k);k.tuck=1;});
-}
+const walkSeg=runSeg;
 async function walkTo(xp,opts){
 opts=opts||{};const seg=++walkN,type=HURDLE_PLAN[seg];
 const x0=K.p.x,e0=K.a.e,e1=opts.drain===false?e0:.18;
@@ -8698,7 +8737,7 @@ say2(K.p,"देखो! हम ऊपर तक जाएंगे!",3200);
 S.say("vo_h_look").catch(()=>{});
 setTimeout(()=>{if(alive)EQ.tween(6000,u=>{cpart=u;},u=>u).then(()=>{if(alive)EQ.tween(1500,u=>{cfade=1-u;});});},1600);
 await S.wait(2000);
-cam.auto=false;const c0={x:cam.x,y:cam.y,z:cam.z},c1={x:5550,y:-2250,z:.107};
+cam.auto=false;const c0={x:cam.x,y:cam.y,z:cam.z},z1=.107*10800/TOP,c1={x:TOP/2+150,y:1250-375/z1,z:z1};
 await tw(2600,t=>{const e=eio(t);cam.x=lerp(c0 .x,c1 .x,e);cam.y=lerp(c0 .y,c1 .y,e);cam.z=Math.exp(lerp(Math.log(c0 .z),Math.log(c1 .z),e));});
 sparkle(PS,...ws(LIGHT_X,gy(LIGHT_X)-300),12,90);
 await S.wait(1300);
