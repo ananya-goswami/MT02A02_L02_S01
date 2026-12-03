@@ -8,7 +8,7 @@
   "part_label": "",
   "theme": "toybox",
   "title": {
-    "hi": "बराबर हिस्से पहचानो!",
+    "hi": "बराबर हिस्से या नहीं?",
     "en": "Identify shapes with equal and unequal parts"
   },
   "subtitle_hi": "बाँटो · मिलाओ · पहचानो",
@@ -25,9 +25,9 @@
   "number_set": [],
   "dt_fallback": null,
   "phase_distribution": {
-    "tutorial": 6,
-    "guided": 4,
-    "practice": 5
+    "tutorial": 4,
+    "guided": 7,
+    "practice": 2
   },
   "phase_gate_at": {},
   "scaffold_rules": {
@@ -54,34 +54,48 @@
     {
       "id": "T1",
       "phase": "tutorial",
-      "eis": "iconic",
-      "type": "ROTI_INTRO",
-      "prompt_hi": "रोटी बाँटते हैं",
+      "eis": "enactive",
+      "type": "ROTI_STORY",
+      "prompt_hi": "",
       "audio": {
         "prompt": "vo_t1_a",
-        "line_b": "vo_t1_b"
-      },
-      "data": {}
-    },
-    {
-      "id": "T2",
-      "phase": "tutorial",
-      "eis": "enactive",
-      "type": "ROTI_FREE_CUT",
-      "prompt_hi": "एक पूरी रोटी",
-      "audio": {
-        "prompt": "vo_t2_prompt",
-        "instruction": "vo_t2_draw",
+        "line_b": "vo_t1_b",
+        "share": "vo_t2_prompt",
+        "draw": "vo_t2_draw",
         "equal": "vo_t2_equal",
         "unequal": "vo_t2_unequal",
-        "next": "vo_t2_next"
+        "next": "vo_t2_next",
+        "again": "vo_t3_a",
+        "trace": "vo_trace",
+        "match": "vo_t3_match",
+        "equal2": "vo_t3_equal",
+        "aadha": "vo_t5_aadha"
       },
       "data": {
         "snap": 0.12,
         "unequal_at": [
           1.38,
           2.44
+        ],
+        "share_split": 2.6,
+        "aadha_at": [
+          4.1,
+          4.83
         ]
+      }
+    },
+    {
+      "id": "T2",
+      "phase": "tutorial",
+      "eis": "iconic",
+      "type": "ROTI_AGAIN",
+      "prompt_hi": "",
+      "audio": {
+        "prompt": "vo_t4_a",
+        "line_b": "vo_t4_b"
+      },
+      "data": {
+        "food": "paratha"
       }
     },
     {
@@ -91,57 +105,19 @@
       "type": "ROTI_TRACE",
       "prompt_hi": "",
       "audio": {
-        "prompt": "vo_t3_a",
         "trace": "vo_trace",
         "match": "vo_t3_match",
-        "equal": "vo_t3_equal",
-        "aadha": "vo_t5_aadha"
-      },
-      "data": {
-        "axis": "vertical",
-        "give_to_kids": true,
-        "aadha_at": [
-          4.1,
-          4.83
-        ]
-      }
-    },
-    {
-      "id": "T4",
-      "phase": "tutorial",
-      "eis": "iconic",
-      "type": "ROTI_AGAIN",
-      "prompt_hi": "",
-      "audio": {
-        "prompt": "vo_t4_a",
-        "line_b": "vo_t4_b"
-      },
-      "data": {}
-    },
-    {
-      "id": "T5",
-      "phase": "tutorial",
-      "eis": "enactive",
-      "type": "ROTI_TRACE",
-      "prompt_hi": "",
-      "audio": {
-        "trace": "vo_trace",
-        "match": "vo_t3_match",
-        "equal": "vo_t5_equal",
-        "aadha": "vo_t5_aadha"
+        "equal": "vo_t5_equal"
       },
       "data": {
         "axis": "horizontal",
         "rise_in": true,
         "aadha_concept": true,
-        "aadha_at": [
-          4.1,
-          4.83
-        ]
+        "food": "paratha"
       }
     },
     {
-      "id": "T6",
+      "id": "T4",
       "phase": "tutorial",
       "eis": "iconic",
       "type": "ROTI_HALVES_HELD",
@@ -150,7 +126,8 @@
         "prompt": "vo_t6"
       },
       "data": {
-        "bubble_hi": "अब आरू और परी,|दोनों के पास पराठे का|आधा-आधा हिस्सा हैं।"
+        "bubble_hi": "",
+        "food": "paratha"
       }
     },
     {
@@ -172,15 +149,13 @@
         "edge": "#D63A7A",
         "dots_deg": [
           90,
-          35,
+          45,
           0,
-          320,
+          315,
           270,
-          245,
-          215,
+          225,
           180,
-          140,
-          115
+          135
         ],
         "hint_lines": [
           [
@@ -188,12 +163,12 @@
             4
           ],
           [
-            1,
+            2,
             6
           ],
           [
-            2,
-            9
+            1,
+            5
           ]
         ],
         "guide": [
@@ -207,7 +182,7 @@
           ],
           [
             2,
-            7
+            6
           ]
         ]
       }
@@ -402,7 +377,7 @@
     },
     {
       "id": "P1",
-      "phase": "practice",
+      "phase": "guided",
       "eis": "symbolic",
       "type": "PICK_EQUAL",
       "prompt_hi": "कौन-सा वृत्त दो बराबर हिस्सों में बँटा है?",
@@ -462,7 +437,7 @@
     },
     {
       "id": "P2",
-      "phase": "practice",
+      "phase": "guided",
       "eis": "symbolic",
       "type": "PICK_EQUAL",
       "prompt_hi": "कौन-सा त्रिभुज दो बराबर हिस्सों में बँटा है?",
@@ -522,7 +497,7 @@
     },
     {
       "id": "P3",
-      "phase": "practice",
+      "phase": "guided",
       "eis": "symbolic",
       "type": "PICK_EQUAL",
       "prompt_hi": "कौन-सा आयत दो बराबर हिस्सों में बँटा है?",
@@ -692,20 +667,10 @@
       "type": "HILL_GAME",
       "prompt_hi": "आरू और परी के साथ पहाड़ी पर चढ़ो!",
       "audio": {
-        "prompt": "vo_h_prompt",
-        "draw": "vo_h_draw",
+        "prompt": "vo_h_share",
         "correct": "vo_split_ok",
-        "ok2": "vo_g3_ok",
-        "ok3": "vo_h_ok3",
-        "ok4": "vo_p4_ok_eq",
-        "ok5": "vo_h_ok5",
-        "wa1": "vo_t2_unequal",
-        "next": "vo_t2_next",
-        "wa2": "vo_d_wa2",
-        "wa3": "vo_trace",
         "look": "vo_h_look",
         "go": "vo_h_go",
-        "tap": "vo_h_tap",
         "top": "vo_h_top",
         "waah": "vo_h_waah"
       },
@@ -793,8 +758,6 @@
       "vo_p4_wa2": "assets/voiceover/vo_p4_wa2_v2.ogg",
       "vo_p4_wa3_eq": "assets/voiceover/vo_p4_wa3_eq_v2.ogg",
       "vo_p4_wa3_uneq": "assets/voiceover/vo_p4_wa3_uneq_v2.ogg",
-      "vo_d_wa2": "assets/voiceover/vo_d_wa2_v2.ogg",
-      "vo_h_draw": "assets/voiceover/vo_h_draw_v2.ogg",
       "vo_well_done": "assets/voiceover/vo_well_done_v2.ogg",
       "vo_pt_tutorial": "assets/voiceover/vo_pt_tutorial.ogg",
       "vo_pt_guided": "assets/voiceover/vo_pt_guided.ogg",
@@ -802,12 +765,9 @@
       "sfx_celebrate": "assets/voiceover/sfx_celebrate.ogg",
       "vo_h_look": "assets/voiceover/vo_h_look.ogg",
       "vo_h_go": "assets/voiceover/vo_h_go.ogg",
-      "vo_h_tap": "assets/voiceover/vo_h_tap.ogg",
       "vo_h_top": "assets/voiceover/vo_h_top.ogg",
       "vo_h_waah": "assets/voiceover/vo_h_waah.ogg",
-      "vo_h_prompt": "assets/voiceover/vo_h_prompt.ogg",
-      "vo_h_ok3": "assets/voiceover/vo_h_ok3.ogg",
-      "vo_h_ok5": "assets/voiceover/vo_h_ok5.ogg"
+      "vo_h_share": "assets/voiceover/vo_h_share.ogg"
     },
     "audio_text": {
       "vo_landing": "नमस्ते, दोस्त! मैं हूँ स्विफ्टी। आज हम यह पहचानना सीखेंगे कि किसी चीज़ के दो हिस्से बराबर हैं या नहीं!",
@@ -862,20 +822,15 @@
       "vo_p4_wa2": "दोनों हिस्सों को ध्यान से देखिए और सही डिब्बे में रखिए।",
       "vo_p4_wa3_eq": "इस आकृति के दोनों हिस्से बराबर हैं। इसे बराबर हिस्सों वाले डिब्बे में रखिए।",
       "vo_p4_wa3_uneq": "इस आकृति के दोनों हिस्से बराबर नहीं हैं। इसे ‘बराबर नहीं’ वाले डिब्बे में रखिए।",
-      "vo_d_wa2": "ध्यान से देखिए! कौन-सी रेखा दो बराबर हिस्से बनाएगी?",
-      "vo_h_draw": "अपनी उँगली से एक रेखा खींचिए।",
       "vo_well_done": "बहुत बढ़िया, दोस्त! तुमने कमाल कर दिया!",
       "vo_pt_tutorial": "ध्यान से देखिए और मेरे साथ जानिए। चलिए, शुरू करें!",
       "vo_pt_guided": "बहुत बढ़िया! चलिए, साथ में करें!",
       "vo_pt_practice": "वाह! अब आपकी बारी!",
       "vo_h_look": "देखो! हम ऊपर तक जाएंगे!",
       "vo_h_go": "चलो, शुरू करते हैं!",
-      "vo_h_tap": "इस पर टैप करो।",
       "vo_h_top": "वाह! बहुत बढ़िया!",
       "vo_h_waah": "वाह!",
-      "vo_h_prompt": "आइए, इसे दो बराबर हिस्सों में बाँटते हैं।",
-      "vo_h_ok3": "वाह! दोनों हिस्से बराबर हैं!",
-      "vo_h_ok5": "देखिए! दोनों हिस्से बिल्कुल बराबर हैं।"
+      "vo_h_share": "इसे आरू और परी में बराबर बाँटिए।"
     }
   }
 }
