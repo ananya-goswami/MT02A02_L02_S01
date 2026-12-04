@@ -555,7 +555,8 @@
         "wa1": "vo_p4_wa1",
         "wa2": "vo_p4_wa2",
         "wa3_equal": "vo_p4_wa3_eq",
-        "wa3_unequal": "vo_p4_wa3_uneq"
+        "wa3_unequal": "vo_p4_wa3_uneq",
+        "shabash": "vo_shabash"
       },
       "data": {
         "bins": {
@@ -751,7 +752,8 @@
       "vo_h_look": "assets/voiceover/vo_h_look.ogg",
       "vo_h_go": "assets/voiceover/vo_h_go.ogg",
       "vo_h_waah": "assets/voiceover/vo_h_waah.ogg",
-      "vo_h_share": "assets/voiceover/vo_h_share.ogg"
+      "vo_h_share": "assets/voiceover/vo_h_share.ogg",
+      "vo_shabash": "assets/voiceover/vo_shabash.ogg"
     },
     "audio_text": {
       "vo_landing": "नमस्ते, दोस्त! मैं हूँ स्विफ्टी। आज हम यह पहचानना सीखेंगे कि किसी चीज़ के दो हिस्से बराबर हैं या नहीं!",
@@ -813,7 +815,8 @@
       "vo_h_look": "देखो! हम ऊपर तक जाएंगे!",
       "vo_h_go": "चलो, शुरू करते हैं!",
       "vo_h_waah": "वाह!",
-      "vo_h_share": "इसे आरू और परी में बराबर बाँटिए।"
+      "vo_h_share": "इसे आरू और परी में बराबर बाँटिए।",
+      "vo_shabash": "शाबाश!"
     }
   }
 }
