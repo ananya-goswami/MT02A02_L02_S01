@@ -25,7 +25,7 @@
   "number_set": [],
   "dt_fallback": null,
   "phase_distribution": {
-    "tutorial": 4,
+    "tutorial": 3,
     "guided": 7,
     "practice": 2
   },
@@ -107,26 +107,13 @@
       "audio": {
         "trace": "vo_trace",
         "match": "vo_t3_match",
-        "equal": "vo_t5_equal"
+        "equal": "vo_t5_equal",
+        "held": "vo_t6"
       },
       "data": {
         "axis": "horizontal",
         "rise_in": true,
         "aadha_concept": true,
-        "food": "paratha"
-      }
-    },
-    {
-      "id": "T4",
-      "phase": "tutorial",
-      "eis": "iconic",
-      "type": "ROTI_HALVES_HELD",
-      "prompt_hi": "",
-      "audio": {
-        "prompt": "vo_t6"
-      },
-      "data": {
-        "bubble_hi": "",
         "food": "paratha"
       }
     },
@@ -376,7 +363,7 @@
       }
     },
     {
-      "id": "P1",
+      "id": "G5",
       "phase": "guided",
       "eis": "symbolic",
       "type": "PICK_EQUAL",
@@ -436,7 +423,7 @@
       }
     },
     {
-      "id": "P2",
+      "id": "G6",
       "phase": "guided",
       "eis": "symbolic",
       "type": "PICK_EQUAL",
@@ -496,7 +483,7 @@
       }
     },
     {
-      "id": "P3",
+      "id": "G7",
       "phase": "guided",
       "eis": "symbolic",
       "type": "PICK_EQUAL",
@@ -556,7 +543,7 @@
       }
     },
     {
-      "id": "P4",
+      "id": "P1",
       "phase": "practice",
       "eis": "symbolic",
       "type": "SORT_EQUAL",
@@ -661,7 +648,7 @@
       }
     },
     {
-      "id": "P5",
+      "id": "P2",
       "phase": "practice",
       "eis": "enactive",
       "type": "HILL_GAME",
@@ -671,7 +658,6 @@
         "correct": "vo_split_ok",
         "look": "vo_h_look",
         "go": "vo_h_go",
-        "top": "vo_h_top",
         "waah": "vo_h_waah"
       },
       "data": {
@@ -685,8 +671,7 @@
         ],
         "lines_hi": {
           "start_pari": "देखो! हम ऊपर तक जाएंगे!",
-          "start_aaru": "चलो, शुरू करते हैं!",
-          "top": "वाह! बहुत बढ़िया!"
+          "start_aaru": "चलो, शुरू करते हैं!"
         }
       }
     },
@@ -720,7 +705,7 @@
       "vo_t3_equal": "assets/voiceover/vo_t3_equal_v2.ogg",
       "vo_t4_a": "assets/voiceover/vo_t4_a_v2.ogg",
       "vo_t4_b": "assets/voiceover/vo_t4_b_v2.ogg",
-      "vo_t5_equal": "assets/voiceover/vo_t5_equal_v2.ogg",
+      "vo_t5_equal": "assets/voiceover/vo_t5_equal_v3.ogg",
       "vo_t5_aadha": "assets/voiceover/vo_t5_aadha_v2.ogg",
       "vo_t6": "assets/voiceover/vo_t6_v2.ogg",
       "vo_g1_prompt": "assets/voiceover/vo_g1_prompt_v2.ogg",
@@ -765,7 +750,6 @@
       "sfx_celebrate": "assets/voiceover/sfx_celebrate.ogg",
       "vo_h_look": "assets/voiceover/vo_h_look.ogg",
       "vo_h_go": "assets/voiceover/vo_h_go.ogg",
-      "vo_h_top": "assets/voiceover/vo_h_top.ogg",
       "vo_h_waah": "assets/voiceover/vo_h_waah.ogg",
       "vo_h_share": "assets/voiceover/vo_h_share.ogg"
     },
@@ -784,7 +768,7 @@
       "vo_t3_equal": "इसलिए ये दोनों हिस्से बराबर हैं!",
       "vo_t4_a": "अरे वाह! बाबा ने आरू और परी के लिए पराठा भी बनाया है!",
       "vo_t4_b": "चलिए, इस बार पराठे को अलग तरीके से दो बराबर हिस्सों में बाँटते हैं।",
-      "vo_t5_equal": "देखिए! पराठे के दोनों हिस्से बिल्कुल बराबर हैं।",
+      "vo_t5_equal": "पराठे के दोनों हिस्से बिल्कुल बराबर हैं।",
       "vo_t5_aadha": "जब हम किसी पूरी चीज़ को दो बराबर हिस्सों में बाँटते हैं, तो हर हिस्सा आधा कहलाता है।",
       "vo_t6": "अब आरू और परी, दोनों के पास पराठे का आधा-आधा हिस्सा हैं।",
       "vo_g1_prompt": "दो बिंदु मिलाकर आकृति को दो बराबर हिस्सों में बाँटिए।",
@@ -828,7 +812,6 @@
       "vo_pt_practice": "वाह! अब आपकी बारी!",
       "vo_h_look": "देखो! हम ऊपर तक जाएंगे!",
       "vo_h_go": "चलो, शुरू करते हैं!",
-      "vo_h_top": "वाह! बहुत बढ़िया!",
       "vo_h_waah": "वाह!",
       "vo_h_share": "इसे आरू और परी में बराबर बाँटिए।"
     }
